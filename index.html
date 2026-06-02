@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ไทยช่วยไทย พลัส — คำนวณ 60/40</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1A7A4A;
+  --green-light:#E6F4ED;
+  --green-mid:#2E9E61;
+  --amber:#C47A00;
+  --amber-light:#FFF4D9;
+  --red:#B83232;
+  --red-light:#FDEAEA;
+  --bg:#F4F6F4;
+  --card:#FFFFFF;
+  --text:#1A1F1A;
+  --muted:#6B7668;
+  --border:#D8E2D8;
+  --radius:20px;
+  --radius-sm:12px;
+}
+body{
+  font-family:'Sarabun',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:0 0 40px;
+}
+
+/* header */
+.header{
+  width:100%;
+  background:var(--green);
+  padding:28px 20px 48px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.header::after{
+  content:'';
+  position:absolute;
+  bottom:-24px;left:0;right:0;
+  height:48px;
+  background:var(--bg);
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+}
+.header-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(255,255,255,0.18);
+  border:1px solid rgba(255,255,255,0.3);
+  border-radius:40px;
+  padding:4px 14px;
+  font-size:12px;
+  color:#fff;
+  margin-bottom:12px;
+  letter-spacing:0.5px;
+}
+.header h1{
+  font-size:22px;
+  font-weight:700;
+  color:#fff;
+  line-height:1.3;
+  margin-bottom:4px;
+}
+.header p{
+  font-size:14px;
+  color:rgba(255,255,255,0.75);
+}
+
+/* main content */
+.content{
+  width:100%;
+  max-width:480px;
+  padding:0 16px;
+  margin-top:8px;
+}
+
+/* input card */
+.input-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:24px 20px 20px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.06);
+  margin-bottom:16px;
+}
+.input-label{
+  font-size:13px;
+  font-weight:600;
+  color:var(--muted);
+  letter-spacing:0.5px;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.input-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:#F8FAF8;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:4px 16px;
+  transition:border-color 0.2s;
+}
+.input-wrap:focus-within{
+  border-color:var(--green-mid);
+  background:#fff;
+}
+.input-currency{
+  font-size:22px;
+  font-weight:300;
+  color:var(--muted);
+}
+.price-input{
+  flex:1;
+  border:none;
+  background:transparent;
+  font-family:'Sarabun',sans-serif;
+  font-size:32px;
+  font-weight:600;
+  color:var(--text);
+  padding:10px 0;
+  outline:none;
+  width:100%;
+  text-align:right;
+}
+.price-input::placeholder{color:#C8D4C8}
+.input-unit{
+  font-size:14px;
+  color:var(--muted);
+  white-space:nowrap;
+}
+
+/* quick buttons */
+.quick-label{
+  font-size:12px;
+  color:var(--muted);
+  margin:12px 0 8px;
+}
+.quick-btns{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.quick-btn{
+  background:#F0F5F0;
+  border:1px solid var(--border);
+  border-radius:40px;
+  padding:6px 14px;
+  font-family:'Sarabun',sans-serif;
+  font-size:14px;
+  font-weight:500;
+  color:var(--green);
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.quick-btn:hover,.quick-btn:active{
+  background:var(--green);
+  color:#fff;
+  border-color:var(--green);
+}
+
+/* result cards */
+.result-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:16px;
+}
+.result-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:20px 16px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.06);
+  text-align:center;
+  transition:all 0.3s;
+}
+.result-card.green{
+  background:var(--green-light);
+  border:1.5px solid #A8D8BC;
+}
+.result-card.amber{
+  background:var(--amber-light);
+  border:1.5px solid #F0CC7A;
+}
+.rc-icon{
+  width:36px;height:36px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  margin:0 auto 10px;
+}
+.green .rc-icon{background:#C5E8D4;color:var(--green)}
+.amber .rc-icon{background:#FFE8A0;color:var(--amber)}
+.rc-pct{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.green .rc-pct{color:var(--green)}
+.amber .rc-pct{color:var(--amber)}
+.rc-label{
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.rc-amount{
+  font-size:26px;
+  font-weight:700;
+  line-height:1.1;
+}
+.green .rc-amount{color:var(--green)}
+.amber .rc-amount{color:var(--amber)}
+.rc-unit{font-size:13px;font-weight:400;margin-left:2px}
+.rc-desc{
+  font-size:11px;
+  margin-top:6px;
+  color:var(--muted);
+}
+
+/* summary card */
+.summary-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.06);
+  margin-bottom:16px;
+}
+.sum-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 0;
+  font-size:14px;
+  border-bottom:1px solid #F0F4F0;
+}
+.sum-row:last-child{border-bottom:none}
+.sum-row .lbl{color:var(--muted)}
+.sum-row .val{font-weight:600;color:var(--text)}
+.sum-row.total{
+  margin-top:4px;
+  padding-top:12px;
+  border-top:2px solid var(--border);
+  border-bottom:none;
+}
+.sum-row.total .lbl{font-weight:600;font-size:15px}
+.sum-row.total .val{font-size:18px;color:var(--green)}
+
+/* warning */
+.warn-card{
+  background:var(--red-light);
+  border:1.5px solid #F0B0B0;
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  margin-bottom:16px;
+  display:none;
+  font-size:13px;
+  line-height:1.6;
+  color:var(--red);
+}
+.warn-card.show{display:flex;gap:10px}
+.warn-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+
+/* info bar */
+.info-bar{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.06);
+}
+.info-row{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.5;
+}
+.info-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--green-mid);
+  flex-shrink:0;
+  margin-top:6px;
+}
+
+/* hidden state */
+.result-section{transition:opacity 0.3s}
+.result-section.empty .result-grid .result-card{opacity:0.4}
+.result-section.empty .summary-card{opacity:0.4}
+
+/* footer */
+footer{
+  text-align:center;
+  font-size:11px;
+  color:var(--muted);
+  margin-top:24px;
+  line-height:1.8;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">🇹🇭 โครงการรัฐบาล</div>
+  <h1>ไทยช่วยไทย พลัส<br>เครื่องคำนวณ 60/40</h1>
+  <p>ใส่ราคาสินค้า — รู้ทันทีว่าใครจ่ายเท่าไหร่</p>
+</div>
+
+<div class="content">
+
+  <!-- input -->
+  <div class="input-card">
+    <div class="input-label">
+      <span>🛍️</span> ราคาสินค้า / บริการ
+    </div>
+    <div class="input-wrap">
+      <span class="input-currency">฿</span>
+      <input class="price-input" type="number" id="price" min="0" placeholder="0" inputmode="decimal" oninput="calc()">
+      <span class="input-unit">บาท</span>
+    </div>
+    <div class="quick-label">ลองกดตัวอย่างราคา</div>
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="setPrice(50)">50</button>
+      <button class="quick-btn" onclick="setPrice(60)">60</button>
+      <button class="quick-btn" onclick="setPrice(100)">100</button>
+      <button class="quick-btn" onclick="setPrice(200)">200</button>
+      <button class="quick-btn" onclick="setPrice(333)">333</button>
+      <button class="quick-btn" onclick="setPrice(500)">500</button>
+    </div>
+  </div>
+
+  <!-- warning -->
+  <div class="warn-card" id="warn">
+    <span class="warn-icon">⚠️</span>
+    <span id="warn-text"></span>
+  </div>
+
+  <!-- results -->
+  <div class="result-section empty" id="results">
+    <div class="result-grid">
+      <div class="result-card green">
+        <div class="rc-icon">🏛️</div>
+        <div class="rc-pct">รัฐจ่าย 60%</div>
+        <div class="rc-label">ไทยช่วยไทย พลัส</div>
+        <div class="rc-amount" id="state-amt">—<span class="rc-unit">บาท</span></div>
+        <div class="rc-desc">จากแอป เป๋าตัง</div>
+      </div>
+      <div class="result-card amber">
+        <div class="rc-icon">👛</div>
+        <div class="rc-pct">เราจ่าย 40%</div>
+        <div class="rc-label">เติมเข้า G Wallet</div>
+        <div class="rc-amount" id="self-amt">—<span class="rc-unit">บาท</span></div>
+        <div class="rc-desc">จ่ายเองที่ร้านค้า</div>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="sum-row">
+        <span class="lbl">ราคาสินค้า</span>
+        <span class="val" id="s-total">—</span>
+      </div>
+      <div class="sum-row">
+        <span class="lbl">รัฐจ่ายให้ (60%)</span>
+        <span class="val" style="color:var(--green)" id="s-state">—</span>
+      </div>
+      <div class="sum-row total">
+        <span class="lbl">เราต้องเติมเงิน</span>
+        <span class="val" id="s-self">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- info -->
+  <div class="info-bar">
+    <div class="info-row"><span class="info-dot"></span><span>รัฐช่วยจ่ายสูงสุด <strong>200 บาท/วัน</strong> ยอดที่ใช้ไม่ครบสะสมไปวันถัดไปได้</span></div>
+    <div class="info-row"><span class="info-dot"></span><span>ใช้สิทธิ์ผ่านแอป <strong>เป๋าตัง</strong> · 1 มิ.ย. – 30 ก.ย. 2569</span></div>
+    <div class="info-row"><span class="info-dot"></span><span>วงเงินรวม <strong>4,000 บาท/คน</strong> แบ่งจ่ายเดือนละ 1,000 บาท นาน 4 เดือน</span></div>
+  </div>
+
+  <footer>
+    ข้อมูลอ้างอิงจากกระทรวงการคลัง<br>
+    ตรวจสอบเพิ่มเติม: ไทยช่วยไทยพลัส.th
+  </footer>
+
+</div>
+
+<script>
+function fmt(n){
+  return n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function setPrice(v){
+  document.getElementById('price').value=v;
+  calc();
+}
+function calc(){
+  var v=parseFloat(document.getElementById('price').value)||0;
+  var el=document.getElementById('results');
+  var warn=document.getElementById('warn');
+
+  if(v<=0){
+    el.classList.add('empty');
+    document.getElementById('state-amt').innerHTML='—<span class="rc-unit">บาท</span>';
+    document.getElementById('self-amt').innerHTML='—<span class="rc-unit">บาท</span>';
+    document.getElementById('s-total').textContent='—';
+    document.getElementById('s-state').textContent='—';
+    document.getElementById('s-self').textContent='—';
+    warn.classList.remove('show');
+    return;
+  }
+
+  var stateRaw=v*0.6;
+  var statePay=Math.min(stateRaw,200);
+  var selfPay=v-statePay;
+
+  el.classList.remove('empty');
+  document.getElementById('state-amt').innerHTML=fmt(statePay)+'<span class="rc-unit">บาท</span>';
+  document.getElementById('self-amt').innerHTML=fmt(selfPay)+'<span class="rc-unit">บาท</span>';
+  document.getElementById('s-total').textContent=fmt(v)+' บาท';
+  document.getElementById('s-state').textContent='− '+fmt(statePay)+' บาท';
+  document.getElementById('s-self').textContent=fmt(selfPay)+' บาท';
+
+  if(stateRaw>200){
+    var over=parseFloat((stateRaw-200).toFixed(2));
+    document.getElementById('warn-text').innerHTML=
+      'ราคาสินค้าสูงเกินไป — รัฐจ่ายได้สูงสุด <strong>200 บาท/วัน</strong> เท่านั้น<br>'+
+      'ส่วนเกินอีก <strong>'+fmt(over)+' บาท</strong> เราต้องออกเองทั้งหมด ทำให้จ่ายจริง <strong>'+fmt(selfPay)+' บาท</strong>';
+    warn.classList.add('show');
+  } else {
+    warn.classList.remove('show');
+  }
+}
+</script>
+</body>
+</html>
